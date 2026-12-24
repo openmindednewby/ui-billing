@@ -1,6 +1,6 @@
 {
   "name": "@dloizides/ui-billing",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Brand-agnostic React Native (RN-web) billing UI: money cell, invoice and account status badges, invoice table and detail, price editor, usage receipt, charge timeline and export menu. Every label comes in as a prop.",
   "keywords": [
     "react",
