@@ -1,0 +1,12 @@
+export const MIN_HIT_PX = 44;
+export const GAP_SM = 8;
+export const GAP_MD = 12;
+export const GAP_LG = 16;
+export const RADIUS = 8;
+export const BODY_SIZE = 14;
+export const SMALL_SIZE = 12;
+export const TITLE_SIZE = 16;
+export const TOTAL_SIZE = 20;
+export const CONTENT_MAX_WIDTH = 1200;
+export const HAIRLINE = 1;
+export const TABULAR: ['tabular-nums'] = ['tabular-nums'];
