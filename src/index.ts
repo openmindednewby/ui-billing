@@ -57,3 +57,22 @@ export type { ExportMenuState, ExportOption } from './ExportMenu/useExportMenu';
 
 export { useBillingPalette } from './theme/useBillingPalette';
 export type { BillingPalette } from './theme/useBillingPalette';
+
+export { HoldAction } from './Hold/HoldAction';
+export type { HoldActionsAllowed, HoldFactsData, HoldPanelLabels, HoldPanelTestIDs } from './Hold/holdTypes';
+export { HoldFacts } from './Hold/HoldFacts';
+export type { HoldFactsProps } from './Hold/HoldFacts';
+export { HoldPanel } from './Hold/HoldPanel';
+export type { HoldPanelProps } from './Hold/HoldPanel';
+export { useHoldConfirm } from './Hold/useHoldConfirm';
+export type { HoldConfirmState } from './Hold/useHoldConfirm';
+export { useBusyAction } from './Hold/useBusyAction';
+export type { BusyAction } from './Hold/useBusyAction';
+
+export { PaymentForm } from './Payment/PaymentForm';
+export type { PaymentFormProps } from './Payment/PaymentForm';
+export { CreditNoteForm } from './Payment/CreditNoteForm';
+export type { CreditNoteFormProps } from './Payment/CreditNoteForm';
+export { isPaymentDraftReady, isPositiveAmount } from './Payment/paymentDraft';
+export type { PaymentDraft } from './Payment/paymentDraft';
+export type { CreditNoteFormLabels, CreditNoteFormTestIDs, PaymentFormLabels, PaymentFormTestIDs } from './Payment/paymentTypes';

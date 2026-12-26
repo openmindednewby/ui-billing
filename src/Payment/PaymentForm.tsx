@@ -1,0 +1,41 @@
+import React, { useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+
+import { Button } from '@dloizides/ui-buttons';
+import { DateField, FormField, MoneyField } from '@dloizides/ui-forms';
+
+import { useBusyAction } from '../Hold/useBusyAction';
+import { DEFAULT_MONEY_DECIMALS } from '../money/moneyFormat';
+import { GAP_SM } from '../theme/billingMetrics';
+import { isPaymentDraftReady } from './paymentDraft';
+import type { PaymentDraft } from './paymentDraft';
+import type { PaymentFormLabels, PaymentFormTestIDs } from './paymentTypes';
+
+export interface PaymentFormProps {
+  readonly initial: PaymentDraft;
+  readonly today: string;
+  readonly decimals?: number;
+  readonly labels: PaymentFormLabels;
+  readonly testIDs?: PaymentFormTestIDs;
+  readonly onSave: (draft: PaymentDraft) => Promise<unknown>;
+}
+
+const DEFAULT_IDS: PaymentFormTestIDs = { form: 'payment-form', paidOn: 'payment-paid-on', amount: 'payment-amount', reference: 'payment-reference', save: 'payment-save' };
+
+const styles = StyleSheet.create({ form: { gap: GAP_SM, width: '100%' } });
+
+/** Record a payment: paid-on day, amount and reference; save runs once the draft is ready. */
+export function PaymentForm({ initial, today, decimals = DEFAULT_MONEY_DECIMALS, labels, testIDs = DEFAULT_IDS, onSave }: PaymentFormProps): React.ReactElement {
+  const [draft, setDraft] = useState<PaymentDraft>(initial);
+  const { busy, run } = useBusyAction();
+  const ready = isPaymentDraftReady(draft, today, decimals);
+  const save = async (): Promise<void> => (ready ? run(async () => onSave(draft)) : undefined);
+  return (
+    <View style={styles.form} testID={testIDs.form}>
+      <DateField accessibilityHint={labels.paidOnHint} label={labels.paidOn} testID={testIDs.paidOn} value={draft.paidOn} onChange={(paidOn) => setDraft({ ...draft, paidOn })} />
+      <MoneyField accessibilityHint={labels.amountHint} accessibilityLabel={labels.amount} testID={testIDs.amount} value={draft.amount} onChange={(amount) => setDraft({ ...draft, amount })} />
+      <FormField accessibilityHint={labels.referenceHint} label={labels.reference} testID={testIDs.reference} value={draft.reference} onChangeText={(reference) => setDraft({ ...draft, reference })} onSubmitEditing={() => void save()} />
+      <Button accessibilityHint={labels.saveHint} accessibilityLabel={labels.save} disabled={!ready} label={labels.save} loading={busy} testID={testIDs.save} variant="primary" onPress={save} />
+    </View>
+  );
+}
