@@ -8,6 +8,7 @@ import { useBillingPalette } from '../theme/useBillingPalette';
 import { BODY_SIZE, CONTENT_MAX_WIDTH, GAP_LG, GAP_SM, HAIRLINE, RADIUS, TITLE_SIZE } from '../theme/billingMetrics';
 import { AmountRow } from './AmountRow';
 import { InvoiceHistory } from './InvoiceHistory';
+import { invoiceCardLayout } from './invoiceCardLayout';
 import type { InvoiceDetailLabels, InvoiceHistoryEvent, InvoiceLine, InvoiceSummary } from './invoiceDetailTypes';
 
 export interface InvoiceDetailProps {
@@ -22,7 +23,7 @@ export interface InvoiceDetailProps {
 const styles = StyleSheet.create({
   frame: { width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center', gap: GAP_LG },
   wide: { flexDirection: 'row', alignItems: 'flex-start' },
-  card: { flex: 1, minWidth: 0, borderWidth: HAIRLINE, borderRadius: RADIUS, padding: GAP_LG, gap: GAP_SM },
+  card: { borderWidth: HAIRLINE, borderRadius: RADIUS, padding: GAP_LG, gap: GAP_SM },
   head: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: GAP_SM },
   number: { fontSize: TITLE_SIZE, fontWeight: '700' },
   sub: { fontSize: BODY_SIZE },
@@ -35,7 +36,7 @@ export function InvoiceDetail({ invoice, history, labels, onOpenLine, actions, t
   const palette = useBillingPalette();
   const { width } = useWindowDimensions();
   const wide = width >= LAYOUT_COLLAPSE_BREAKPOINT;
-  const card = [styles.card, { borderColor: palette.border, backgroundColor: palette.surface }];
+  const card = [styles.card, invoiceCardLayout(wide), { borderColor: palette.border, backgroundColor: palette.surface }];
   const { currency, totals } = invoice;
   return (
     <View style={[styles.frame, wide ? styles.wide : null]} testID={testID}>
