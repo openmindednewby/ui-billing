@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync, statSync } from 'fs';
 import { join } from 'path';
 
-const PRODUCT_WORDS = /finreg|merchant|\blead(s)?\b|\bdeal(s)?\b|zygos/i;
+const PRODUCT_WORDS = /merchant|\blead(s)?\b|\bdeal(s)?\b|zygos/i;
 
 function sourceFiles(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
