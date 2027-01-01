@@ -95,3 +95,4 @@ export type { ChargeFormProps } from './Charge/ChargeForm';
 export { BillPreview } from './Charge/BillPreview';
 export type { BillPreviewLine, BillPreviewProps } from './Charge/BillPreview';
 export type { ChargeErrors, ChargeFieldLabels, ChargeFieldTestIDs, ChargeFormLabels, ChargeKindLabels, ChargeListLabels, ChargeListRow, ChargeValues } from './Charge/chargeTypes';
+export { useFocusFirstError } from './Charge/useFocusFirstError';
