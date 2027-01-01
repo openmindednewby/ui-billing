@@ -85,6 +85,23 @@ describe('PeriodReceipt', () => {
     expect(graph.children).toHaveLength(0);
   });
 
+  it('while the counts are loading, keeps the place of the graph free and names no day', () => {
+    const loading = { ...first, graph: { title: 'By day', counts: [], barLabel, isLoading: true } };
+    render(<PeriodReceipt currency="EUR" periods={[loading]} title="Receipt" total="2202.00" totalLabel="Total" />);
+
+    const plot = screen.getByText('By day').nextElementSibling as HTMLElement;
+
+    expect([getComputedStyle(plot).height, plot.children.length]).toEqual(['32px', 0]);
+  });
+
+  it('on the first draw, goes by the width of the card before the browser reports it', () => {
+    jest.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(704);
+
+    show(DESKTOP);
+
+    expect(getComputedStyle(screen.getByText('2,200.00 a month').parentElement as HTMLElement).flexDirection).toBe('column');
+  });
+
   it.each([
     ['on a phone, puts the count below the name', PHONE, 'column'],
     ['on a desktop, puts the count beside the name', DESKTOP, 'row'],

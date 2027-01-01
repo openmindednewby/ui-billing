@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import { type LayoutChangeEvent, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import { AmountRow } from '../InvoiceDetail/AmountRow';
 import { useBillingPalette } from '../theme/useBillingPalette';
 import { GAP_LG, GAP_SM, HAIRLINE, RADIUS, TITLE_SIZE } from '../theme/billingMetrics';
+import { drawnWidth } from './drawnWidth';
 import type { ChargePeriod } from './periodReceiptTypes';
 import { PeriodSection } from './PeriodSection';
 
@@ -29,11 +30,16 @@ export function PeriodReceipt({ title, periods, totalLabel, total, currency, tes
   const palette = useBillingPalette();
   const screenWidth = useWindowDimensions().width;
   const [cardWidth, setCardWidth] = useState<number | undefined>(undefined);
+  const card = useRef<View>(null);
+  useLayoutEffect(() => {
+    const width = drawnWidth(card.current);
+    if (width > 0) setCardWidth(width);
+  }, []);
   const wide = (cardWidth ?? screenWidth) >= TWO_COLUMNS_FROM;
   const measure = ({ nativeEvent }: LayoutChangeEvent): void => setCardWidth(nativeEvent.layout.width);
   const rule = [styles.ruled, { borderTopColor: palette.border }];
   return (
-    <View style={[styles.card, { borderColor: palette.border, backgroundColor: palette.surface }]} testID={testID} onLayout={measure}>
+    <View ref={card} style={[styles.card, { borderColor: palette.border, backgroundColor: palette.surface }]} testID={testID} onLayout={measure}>
       <Text accessibilityRole="header" style={[styles.title, { color: palette.text }]}>{title}</Text>
       {periods.map((period, index) => (
         <View key={period.key} style={index === 0 ? null : rule}>

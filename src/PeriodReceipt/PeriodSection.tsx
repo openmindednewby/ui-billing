@@ -25,7 +25,7 @@ const styles = StyleSheet.create({
 
 function GraphPart({ graph, testID }: { readonly graph: PeriodGraph; readonly testID: string }): React.ReactElement {
   const palette = useBillingPalette();
-  if (graph.counts.length === 0) return <Text style={[styles.graph, { color: palette.textSecondary }]} testID={testID}>{graph.title}</Text>;
+  if (graph.counts.length === 0 && graph.isLoading !== true) return <Text style={[styles.graph, { color: palette.textSecondary }]} testID={testID}>{graph.title}</Text>;
   return <DailyCountBars zeroLine barLabel={graph.barLabel} counts={graph.counts} testID={testID} title={graph.title} />;
 }
 
@@ -41,7 +41,9 @@ export function PeriodSection({ period, currency, wide }: PeriodSectionProps): R
           <Text accessibilityRole="header" style={[styles.title, { color: palette.text }]}>{period.title}</Text>
           {period.note === undefined ? null : <Text style={[styles.note, { color: palette.textSecondary }]}>{period.note}</Text>}
         </View>
-        <MoneyCell strong amount={period.subtotal} currency={currency} testID={`period-${period.key}-subtotal`} />
+        <View style={amountRowStyles.amount}>
+          <MoneyCell strong amount={period.subtotal} currency={currency} testID={`period-${period.key}-subtotal`} />
+        </View>
       </View>
       {period.lines.map((line) => (
         <Fragment key={line.key}>
