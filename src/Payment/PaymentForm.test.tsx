@@ -40,4 +40,16 @@ describe('PaymentForm', () => {
     expect(onSave).toHaveBeenCalledTimes(1);
     expect(screen.getByTestId('payment-reference')).not.toHaveAttribute('readonly');
   });
+
+  it('when the lock appears while the save still ends, moves to Check again once it can be pressed', async () => {
+    let end = (): void => undefined;
+    onSave.mockImplementationOnce(async () => new Promise<void>((resolve) => { end = resolve; }));
+    const { rerender } = render(form());
+    await press('payment-save');
+    rerender(form(UNCLEAR));
+
+    await act(async () => end());
+
+    expect(screen.getByTestId('payment-form-check')).toHaveFocus();
+  });
 });

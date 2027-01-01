@@ -57,6 +57,16 @@ describe('ChargeList', () => {
     expect(screen.getAllByText('300.00 EUR')).toHaveLength(1);
   });
 
+  it('at 1280, sets the state at the middle of its row like the amount', () => {
+    show([ROWS[1]]);
+
+    const head = screen.getByTestId('list-row-b-toggle');
+    const cell = Array.from(head.children).find((child) => child.contains(screen.getByTestId('list-row-b-state')));
+
+    expect(cell).not.toBe(screen.getByTestId('list-row-b-state'));
+    expect(getComputedStyle(head).alignItems).toBe('center');
+  });
+
   it('with a placeholder, shows it in place of the rows', () => {
     showAt(DESKTOP, <ChargeList currency="EUR" labels={LABELS} placeholder={<Text>Nothing yet</Text>} rows={ROWS} testID="list" />);
 
