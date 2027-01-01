@@ -4,6 +4,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { Button } from '@dloizides/ui-buttons';
 import { Field, FormField, SegmentedChoice } from '@dloizides/ui-forms';
 
+import { useFocusAfterSave } from '../focus/useFocusAfterSave';
 import { useBusyAction } from '../Hold/useBusyAction';
 import { UnclearSaveActions, type UnclearSave } from '../UnclearSave/UnclearSaveActions';
 import { useBillingPalette } from '../theme/useBillingPalette';
@@ -52,6 +53,7 @@ export function CreditNoteForm({ labels, testIDs = DEFAULT_IDS, byLine, unclear,
   const { busy, run } = useBusyAction();
   const [sent, setSent] = useState<CreditRequest | undefined>(undefined);
   const locked = unclear !== undefined || busy;
+  useFocusAfterSave(busy, unclear !== undefined, testIDs.issue);
   const offered = scope === CreditScope.Lines && byLine !== undefined ? offeredAmounts(chosen, byLine.lines) : undefined;
   const request = locked && sent !== undefined ? sent : { reason, byLine, amounts: offered, summary: byLine?.summary(offered) };
   const { amounts, byLine: lineInput } = request;

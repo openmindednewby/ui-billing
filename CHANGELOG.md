@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.1
+
+- `PaymentForm` shows the label of its amount above the field, like its other fields; before, only a screen reader had it.
+- After a refused payment or credit the focus goes back to the button that sent it.
+
 ## 0.4.0
 
 - `ChargeList`: extra charges as receipt rows, open ones first and finished ones below; a row with `details` opens in place. `ChargeStateBadge` shows planned, active, ended or invoiced.

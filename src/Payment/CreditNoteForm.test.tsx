@@ -154,4 +154,15 @@ describe('CreditNoteForm', () => {
     expect(isLocked).toEqual([true, true]);
     expect(onIssue.mock.calls).toEqual([SAME, SAME]);
   });
+
+  it('when a credit is refused, moves back to the issue button', async () => {
+    let refuse = (): void => undefined;
+    onIssue.mockImplementationOnce(async () => new Promise<void>((resolve) => { refuse = resolve; }));
+    open();
+    await press();
+
+    await act(async () => refuse());
+
+    expect(screen.getByTestId(ISSUE)).toHaveFocus();
+  });
 });
