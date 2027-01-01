@@ -1,4 +1,4 @@
-import { isPositiveAmount } from './paymentDraft';
+import { centsOf } from '../money/cents';
 
 export interface CreditLine {
   readonly key: string;
@@ -10,8 +10,17 @@ export interface CreditLine {
 
 export type CreditAmounts = Readonly<Record<string, string>>;
 
+/** True for an amount above zero and at most what is left of the line, to the cent. */
 export function isCreditAmount(amount: string, { most }: Pick<CreditLine, 'most'>): boolean {
-  return isPositiveAmount(amount) && Number(amount) <= Number(most);
+  const cents = centsOf(amount);
+  const limit = centsOf(most);
+  return cents !== undefined && limit !== undefined && cents > BigInt(0) && cents <= limit;
+}
+
+/** The chosen amounts of the lines that are still offered; a line that is gone takes its amount with it. */
+export function offeredAmounts(amounts: CreditAmounts, lines: readonly CreditLine[]): CreditAmounts {
+  const offered = new Set(lines.map(({ key }) => key));
+  return Object.fromEntries(Object.entries(amounts).filter(([key]) => offered.has(key)));
 }
 
 /** The amounts with a line chosen, at the most that can be credited, or taken out again. */

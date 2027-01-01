@@ -1,9 +1,11 @@
 import React from 'react';
 import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
+import { INLINE_FIELD_ROW_MIN_WIDTH } from '@dloizides/ui-forms';
+
 import { MoneyCell } from '../MoneyCell/MoneyCell';
 import { useBillingPalette } from '../theme/useBillingPalette';
-import { BODY_SIZE, GAP_LG, GAP_MD, GAP_SM, HAIRLINE, RADIUS, WIDE_FORM_PX } from '../theme/billingMetrics';
+import { BODY_SIZE, GAP_LG, GAP_MD, GAP_SM, HAIRLINE, RADIUS } from '../theme/billingMetrics';
 
 export interface BillPreviewLine {
   readonly key: string;
@@ -58,7 +60,7 @@ function PreviewRow({ line, currency, strong = false, testID }: PreviewRowProps)
 /** A bill with one new line marked and the new total; a phone shows the sum so far in place of every line. */
 export function BillPreview({ title, currency, lines, before, added, total, note, testID = 'bill-preview' }: BillPreviewProps): React.ReactElement {
   const palette = useBillingPalette();
-  const wide = useWindowDimensions().width >= WIDE_FORM_PX;
+  const wide = useWindowDimensions().width >= INLINE_FIELD_ROW_MIN_WIDTH;
   return (
     <View aria-live="polite" style={[styles.box, wide ? styles.wideBox : null, { borderColor: palette.border, backgroundColor: palette.page }]} testID={testID}>
       {wide ? <Text style={[styles.plain, styles.strong, { color: palette.textSecondary }]}>{title}</Text> : null}

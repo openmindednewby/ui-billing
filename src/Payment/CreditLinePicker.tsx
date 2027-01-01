@@ -6,6 +6,7 @@ import { CheckOption, Field, MoneyField } from '@dloizides/ui-forms';
 import { useBillingPalette } from '../theme/useBillingPalette';
 import { GAP_SM, HAIRLINE } from '../theme/billingMetrics';
 import { type CreditAmounts, type CreditLine, isCreditAmount, toggledAmounts } from './creditLineDraft';
+import { isPositiveAmount } from './paymentDraft';
 import type { CreditLineLabels } from './paymentTypes';
 
 export interface CreditLinePickerProps {
@@ -13,6 +14,7 @@ export interface CreditLinePickerProps {
   readonly amounts: CreditAmounts;
   readonly labels: CreditLineLabels;
   readonly testID?: string;
+  readonly locked?: boolean;
   readonly onChange: (amounts: CreditAmounts) => void;
   readonly onSubmit?: () => void;
 }
@@ -23,18 +25,23 @@ const styles = StyleSheet.create({ row: { borderTopWidth: HAIRLINE, paddingVerti
 
 type CreditLineRowProps = Omit<CreditLinePickerProps, 'lines' | 'testID'> & { readonly line: CreditLine; readonly testID: string };
 
-function CreditLineRow({ line, amounts, labels, testID, onChange, onSubmit }: CreditLineRowProps): React.ReactElement {
+function amountError(amount: string, line: CreditLine, labels: CreditLineLabels): string | undefined {
+  if (isCreditAmount(amount, line)) return undefined;
+  return isPositiveAmount(amount) ? line.tooMuch : labels.amountMissing;
+}
+
+function CreditLineRow({ line, amounts, labels, locked = false, testID, onChange, onSubmit }: CreditLineRowProps): React.ReactElement {
   const palette = useBillingPalette();
   const amount = amounts[line.key];
   const toggle = useCallback((chosen: boolean) => onChange(toggledAmounts(amounts, line, chosen)), [amounts, line, onChange]);
   const setAmount = useCallback((next: string) => onChange({ ...amounts, [line.key]: next }), [amounts, line.key, onChange]);
   return (
     <View style={[styles.row, { borderTopColor: palette.border }]}>
-      <CheckOption accessibilityHint={labels.lineHint} checked={amount !== undefined} hint={line.detail} label={line.label} testID={testID} onToggle={toggle} />
+      <CheckOption accessibilityHint={labels.lineHint} checked={amount !== undefined} disabled={locked} hint={line.detail} label={line.label} testID={testID} onToggle={toggle} />
       {amount === undefined ? null : (
-        <Field error={isCreditAmount(amount, line) ? undefined : line.tooMuch} label={labels.amount} spacing="gap">
+        <Field error={amountError(amount, line, labels)} label={labels.amount} spacing="gap">
           {({ hasError }) => (
-            <MoneyField accessibilityHint={labels.amountHint} accessibilityLabel={`${labels.amount}, ${line.label}`} hasError={hasError} testID={`${testID}-amount`} value={amount} onChange={setAmount} onSubmitEditing={onSubmit} />
+            <MoneyField accessibilityHint={labels.amountHint} accessibilityLabel={`${labels.amount}, ${line.label}`} editable={!locked} hasError={hasError} testID={`${testID}-amount`} value={amount} onChange={setAmount} onSubmitEditing={onSubmit} />
           )}
         </Field>
       )}

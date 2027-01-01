@@ -42,12 +42,37 @@ describe('ChargeForm', () => {
     expect(screen.getByTestId('f-amount')).toHaveFocus();
   });
 
+  it('after a second save that changes nothing, leaves the cursor where the person types next', () => {
+    const wrong = form({ name: 'Wrong name', amount: 'Wrong amount' });
+    const { rerender } = showAt(DESKTOP, wrong);
+    fireEvent.click(screen.getByTestId('save'));
+    fireEvent.click(screen.getByTestId('save'));
+    screen.getByTestId('f-amount').focus();
+
+    rerender(form({ name: 'Wrong name' }));
+
+    expect(screen.getByTestId('f-amount')).toHaveFocus();
+  });
+
   it('with an error that appears while typing, leaves the focus alone', () => {
     const { rerender } = showAt(DESKTOP, form());
 
     rerender(form({ amount: 'Wrong amount' }));
 
     expect(screen.getByTestId('f-name')).toHaveFocus();
+  });
+
+  it('after a save without an answer, locks every field and sends the same again only from Check again', () => {
+    const labels = { check: 'Check again', checkHint: 'Sends it again', list: 'Show the list', listHint: 'Opens it' };
+    showAt(DESKTOP, <ChargeForm fields={{ ...FIELDS, onChange }} labels={FORM_LABELS} saving={false} saveTestID="save" unclear={{ labels, onShowList: jest.fn() }} onCancel={jest.fn()} onSave={onSave} />);
+
+    fireEvent.click(screen.getByText('Every month'));
+    fireEvent.click(screen.getByTestId('charge-form-check'));
+
+    expect(onSave).toHaveBeenCalledTimes(1);
+    expect(onChange).not.toHaveBeenCalled();
+    expect(['f-name', 'f-amount'].map((testID) => screen.getByTestId(testID).hasAttribute('readonly'))).toEqual([true, true]);
+    expect([screen.queryByTestId('save'), screen.queryByTestId('charge-form-cancel')]).toEqual([null, null]);
   });
 
   it('while saving, does not save again', () => {

@@ -68,7 +68,8 @@ export const ChargesShowcase = (): React.ReactElement => {
 export const CreditByLineShowcase = (): React.ReactElement => (
   <CreditNoteForm
     byLine={{
-      labels: { scope: `${KEY}.scope`, scopeHint: `${KEY}.scopeHint`, all: `${KEY}.all`, some: `${KEY}.some`, lineHint: `${KEY}.lineHint`, amount: `${KEY}.credit`, amountHint: `${KEY}.creditHint` },
+      labels: { scope: `${KEY}.scope`, scopeHint: `${KEY}.scopeHint`, all: `${KEY}.all`, some: `${KEY}.some`, lineHint: `${KEY}.lineHint`, amount: `${KEY}.credit`, amountHint: `${KEY}.creditHint`, amountMissing: `${KEY}.amountMissing` },
+      initialAmounts: { report: '120.00' },
       lines: [
         { key: 'fee', label: `${KEY}.fee`, detail: `${KEY}.billed`, most: '2000.00', tooMuch: `${KEY}.tooMuch` },
         { key: 'report', label: LONGEST_NAME, detail: `${KEY}.billed`, most: '120.00', tooMuch: `${KEY}.tooMuch` },

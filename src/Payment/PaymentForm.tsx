@@ -28,11 +28,12 @@ const styles = StyleSheet.create({ form: { gap: GAP_SM, width: '100%' } });
 export function PaymentForm({ initial, today, decimals = DEFAULT_MONEY_DECIMALS, labels, testIDs = DEFAULT_IDS, onSave }: PaymentFormProps): React.ReactElement {
   const [draft, setDraft] = useState<PaymentDraft>(initial);
   const { busy, run } = useBusyAction();
-  const ready = isPaymentDraftReady(draft, today, decimals);
+  const [isDayRefused, setIsDayRefused] = useState(false);
+  const ready = !isDayRefused && isPaymentDraftReady(draft, today, decimals);
   const save = async (): Promise<void> => (ready ? run(async () => onSave(draft)) : undefined);
   return (
     <View style={styles.form} testID={testIDs.form}>
-      <DateField accessibilityHint={labels.paidOnHint} label={labels.paidOn} testID={testIDs.paidOn} value={draft.paidOn} onChange={(paidOn) => setDraft({ ...draft, paidOn })} />
+      <DateField accessibilityHint={labels.paidOnHint} label={labels.paidOn} testID={testIDs.paidOn} value={draft.paidOn} onChange={(paidOn) => setDraft({ ...draft, paidOn })} onIncompleteChange={setIsDayRefused} />
       <MoneyField accessibilityHint={labels.amountHint} accessibilityLabel={labels.amount} testID={testIDs.amount} value={draft.amount} onChange={(amount) => setDraft({ ...draft, amount })} />
       <FormField accessibilityHint={labels.referenceHint} label={labels.reference} testID={testIDs.reference} value={draft.reference} onChangeText={(reference) => setDraft({ ...draft, reference })} onSubmitEditing={() => void save()} />
       <Button accessibilityHint={labels.saveHint} accessibilityLabel={labels.save} disabled={!ready} label={labels.save} loading={busy} testID={testIDs.save} variant="primary" onPress={save} />

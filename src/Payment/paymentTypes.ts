@@ -38,4 +38,5 @@ export interface CreditLineLabels {
   readonly lineHint: string;
   readonly amount: string;
   readonly amountHint: string;
+  readonly amountMissing: string;
 }

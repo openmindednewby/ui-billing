@@ -1,24 +1,20 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { focusByTestID } from '../focus/focusByTestID';
 import type { ChargeErrors, ChargeFieldTestIDs } from './chargeTypes';
 
 const FIELDS: readonly (keyof ChargeErrors)[] = ['name', 'amount', 'firstMonth', 'lastMonth'];
 
-export function focusByTestID(testID: string): void {
-  if (typeof document === 'undefined') return;
-  document.querySelector<HTMLElement>(`[data-testid="${testID}"]`)?.focus();
-}
-
-/** After a save was asked for, moves to the first field that is wrong once the answer is in; off the web it does nothing. */
+/** Each save moves once to the first wrong field, at once or when its answer is in. */
 export function useFocusFirstError(errors: ChargeErrors, testIDs: ChargeFieldTestIDs, saving: boolean): () => void {
-  const isAsked = useRef(false);
+  const [asked, setAsked] = useState(0);
+  const before = useRef({ asked, saving });
   useEffect(() => {
-    if (!isAsked.current || saving) return;
-    isAsked.current = false;
+    const isNew = before.current.asked !== asked || before.current.saving;
+    before.current = { asked, saving };
+    if (saving || !isNew) return;
     const first = FIELDS.find((field) => errors[field] !== undefined);
     if (first !== undefined) focusByTestID(testIDs[first]);
-  });
-  return useCallback(() => {
-    isAsked.current = true;
-  }, []);
+  }, [asked, errors, saving, testIDs]);
+  return useCallback(() => setAsked((count) => count + 1), []);
 }

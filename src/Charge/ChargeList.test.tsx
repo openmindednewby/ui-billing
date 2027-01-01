@@ -38,6 +38,12 @@ describe('ChargeList', () => {
     expect(screen.getByTestId('list-row-c-toggle')).toHaveAttribute('aria-expanded', 'true');
   });
 
+  it('with a row that opens, tells a screen reader the whole row', () => {
+    show([ROWS[1]]);
+
+    expect(screen.getByRole('button')).toHaveAccessibleName('Charge b, Once, Active, 300.00 EUR');
+  });
+
   it('with a row without details, gives nothing to press', () => {
     show([ROWS[0]]);
 
