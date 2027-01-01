@@ -10,3 +10,4 @@ export const TOTAL_SIZE = 20;
 export const CONTENT_MAX_WIDTH = 1200;
 export const HAIRLINE = 1;
 export const TABULAR: ['tabular-nums'] = ['tabular-nums'];
+export const WIDE_FORM_PX = 1024;

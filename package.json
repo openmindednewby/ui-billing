@@ -1,6 +1,6 @@
 {
   "name": "@dloizides/ui-billing",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Brand-agnostic React Native (RN-web) billing UI: money cell, invoice and account status badges, invoice table and detail, price editor, usage receipt, charge timeline and export menu. Every label comes in as a prop.",
   "keywords": [
     "react",
@@ -78,7 +78,7 @@
   "peerDependencies": {
     "@dloizides/ui-buttons": ">=1.40.0",
     "@dloizides/ui-feedback": ">=1.40.0",
-    "@dloizides/ui-forms": ">=1.93.0",
+    "@dloizides/ui-forms": ">=1.97.0",
     "@dloizides/ui-layout": ">=1.157.0",
     "@dloizides/ui-tables": ">=3.52.0",
     "react": ">=18.0.0",
@@ -94,7 +94,8 @@
   "devDependencies": {
     "@dloizides/ui-buttons": "^1.40.0",
     "@dloizides/ui-feedback": "^1.40.0",
-    "@dloizides/ui-forms": "^1.93.1",
+    "@dloizides/ui-forms": "^1.97.0",
+    "@dloizides/ui-icons": "^1.0.1",
     "@dloizides/ui-layout": "^1.157.0",
     "@dloizides/ui-tables": "^3.52.0",
     "@testing-library/dom": "^10.4.0",
@@ -119,7 +120,6 @@
     "rimraf": "^5.0.0",
     "ts-jest": "^29.1.0",
     "tsup": "^8.0.0",
-    "typescript": "^5.4.0",
-    "@dloizides/ui-icons": "^1.0.1"
+    "typescript": "^5.4.0"
   }
 }

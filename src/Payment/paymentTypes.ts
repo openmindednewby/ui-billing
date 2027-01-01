@@ -29,3 +29,13 @@ export interface CreditNoteFormTestIDs {
   readonly reason: string;
   readonly issue: string;
 }
+
+export interface CreditLineLabels {
+  readonly scope: string;
+  readonly scopeHint: string;
+  readonly all: string;
+  readonly some: string;
+  readonly lineHint: string;
+  readonly amount: string;
+  readonly amountHint: string;
+}

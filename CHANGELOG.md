@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0
+
+- `ChargeList`: extra charges as receipt rows, open ones first and finished ones below; a row with `details` opens in place. `ChargeStateBadge` shows planned, active, ended or invoiced.
+- `ChargeForm` with `ChargeFields` (name with its length, amount, once or monthly, months) and `BillPreview`, the bill with the new line and the new total.
+- `CreditNoteForm` takes `byLine` (opt-in): credit everything or chosen lines, each with an amount. Without it nothing changes.
+- Peer `@dloizides/ui-forms` >=1.97.0 (`MonthField`).
+
 ## 0.3.0
 
 - `PeriodReceipt`: a charge over one or more periods, each with its lines, sum and optional graph, then the total. `DailyCountBars` takes `zeroLine`, `MoneyCell` takes `strong`.
