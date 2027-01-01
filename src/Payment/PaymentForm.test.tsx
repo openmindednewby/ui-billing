@@ -52,4 +52,21 @@ describe('PaymentForm', () => {
 
     expect(screen.getByTestId('payment-form-check')).toHaveFocus();
   });
+
+  it('with its three fields, shows a label above each, the amount too', () => {
+    render(form());
+
+    expect(['Paid on', 'Amount', 'Reference'].map((label) => screen.queryAllByText(label).length)).toEqual([1, 1, 1]);
+  });
+
+  it('when a payment is refused, moves back to Save', async () => {
+    let refuse = (): void => undefined;
+    onSave.mockImplementationOnce(async () => new Promise<void>((resolve) => { refuse = resolve; }));
+    render(form());
+    await press('payment-save');
+
+    await act(async () => refuse());
+
+    expect(screen.getByTestId('payment-save')).toHaveFocus();
+  });
 });

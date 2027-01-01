@@ -2,8 +2,9 @@ import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Button } from '@dloizides/ui-buttons';
-import { DateField, FormField, MoneyField } from '@dloizides/ui-forms';
+import { DateField, Field, FormField, MoneyField } from '@dloizides/ui-forms';
 
+import { useFocusAfterSave } from '../focus/useFocusAfterSave';
 import { useBusyAction } from '../Hold/useBusyAction';
 import { DEFAULT_MONEY_DECIMALS } from '../money/moneyFormat';
 import { GAP_SM } from '../theme/billingMetrics';
@@ -31,13 +32,16 @@ export function PaymentForm({ initial, today, decimals = DEFAULT_MONEY_DECIMALS,
   const [draft, setDraft] = useState<PaymentDraft>(initial);
   const { busy, run } = useBusyAction();
   const locked = unclear !== undefined || busy;
+  useFocusAfterSave(busy, unclear !== undefined, testIDs.save);
   const [isDayRefused, setIsDayRefused] = useState(false);
   const ready = !isDayRefused && isPaymentDraftReady(draft, today, decimals);
   const save = async (): Promise<void> => (ready ? run(async () => onSave(draft)) : undefined);
   return (
     <View style={styles.form} testID={testIDs.form}>
       <DateField accessibilityHint={labels.paidOnHint} disabled={locked} label={labels.paidOn} testID={testIDs.paidOn} value={draft.paidOn} onChange={(paidOn) => setDraft({ ...draft, paidOn })} onIncompleteChange={setIsDayRefused} />
-      <MoneyField accessibilityHint={labels.amountHint} accessibilityLabel={labels.amount} editable={!locked} testID={testIDs.amount} value={draft.amount} onChange={(amount) => setDraft({ ...draft, amount })} />
+      <Field label={labels.amount}>
+        <MoneyField accessibilityHint={labels.amountHint} accessibilityLabel={labels.amount} editable={!locked} testID={testIDs.amount} value={draft.amount} onChange={(amount) => setDraft({ ...draft, amount })} />
+      </Field>
       <FormField accessibilityHint={labels.referenceHint} editable={!locked} label={labels.reference} testID={testIDs.reference} value={draft.reference} onChangeText={(reference) => setDraft({ ...draft, reference })} onSubmitEditing={() => void save()} />
       {unclear === undefined ? <Button accessibilityHint={labels.saveHint} accessibilityLabel={labels.save} disabled={!ready} label={labels.save} loading={busy} testID={testIDs.save} variant="primary" onPress={save} /> : <UnclearSaveActions {...unclear} checking={busy} testID={testIDs.form} onCheck={() => void save()} />}
     </View>
