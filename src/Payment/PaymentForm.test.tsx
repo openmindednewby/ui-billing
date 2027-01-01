@@ -24,4 +24,20 @@ describe('PaymentForm', () => {
     expect(screen.getByTestId('payment-paid-on')).toBeDisabled();
     expect(['payment-amount', 'payment-reference'].map((testID) => screen.getByTestId(testID).hasAttribute('readonly'))).toEqual([true, true]);
   });
+
+  it('while a save is running, takes no other values and Enter sends nothing', async () => {
+    let answer = (): void => undefined;
+    onSave.mockClear();
+    onSave.mockImplementationOnce(async () => new Promise<void>((resolve) => { answer = resolve; }));
+    render(form());
+    await press('payment-save');
+    const isLocked = ['payment-amount', 'payment-reference'].map((testID) => screen.getByTestId(testID).hasAttribute('readonly'));
+    fireEvent.keyDown(screen.getByTestId('payment-reference'), { key: 'Enter' });
+
+    await act(async () => answer());
+
+    expect(isLocked).toEqual([true, true]);
+    expect(onSave).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId('payment-reference')).not.toHaveAttribute('readonly');
+  });
 });

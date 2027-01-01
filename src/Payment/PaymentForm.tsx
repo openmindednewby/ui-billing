@@ -30,7 +30,7 @@ const styles = StyleSheet.create({ form: { gap: GAP_SM, width: '100%' } });
 export function PaymentForm({ initial, today, decimals = DEFAULT_MONEY_DECIMALS, labels, testIDs = DEFAULT_IDS, unclear, onSave }: PaymentFormProps): React.ReactElement {
   const [draft, setDraft] = useState<PaymentDraft>(initial);
   const { busy, run } = useBusyAction();
-  const locked = unclear !== undefined;
+  const locked = unclear !== undefined || busy;
   const [isDayRefused, setIsDayRefused] = useState(false);
   const ready = !isDayRefused && isPaymentDraftReady(draft, today, decimals);
   const save = async (): Promise<void> => (ready ? run(async () => onSave(draft)) : undefined);

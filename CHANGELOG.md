@@ -5,7 +5,7 @@
 - `ChargeList`: extra charges as receipt rows, open ones first and finished ones below; a row with `details` opens in place. `ChargeStateBadge` shows planned, active, ended or invoiced.
 - `ChargeForm` with `ChargeFields` (name with its length, amount, once or monthly, months) and `BillPreview`, the bill with the new line and the new total. `useFocusFirstError` gives a dialog the same focus.
 - `CreditNoteForm` takes `byLine` (opt-in): credit everything or chosen lines, each with an amount. Without it nothing changes.
-- `unclear` on `ChargeForm`, `CreditNoteForm` and `PaymentForm`: after a save without an answer the values are locked and only the same save again or the list is offered. A credit is sent again exactly as it was, whatever the invoice shows by then.
+- `unclear` on `ChargeForm`, `CreditNoteForm` and `PaymentForm`: after a save without an answer the values are locked and only the same save again or the list is offered. A credit is sent again exactly as it was, whatever the invoice shows by then. The fields are also locked while a save runs.
 - `PaymentForm` and `PriceEditor` do not save while the date on the screen is refused; before, they saved the date before it.
 - Peers `@dloizides/ui-forms` >=1.97.0 (`MonthField`) and `@dloizides/ui-primitives` >=1.13.0 (`ExpandArrow`).
 

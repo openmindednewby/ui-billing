@@ -134,4 +134,24 @@ describe('CreditNoteForm', () => {
     expect(screen.getByTestId(`${LINE}-amount`)).toHaveValue('300.00');
     expect(screen.getByTestId('credit-note-form-summary')).toHaveTextContent('50.00+300.00');
   });
+
+  it('with a change and Enter while the credit is on its way, still repeats exactly what was sent', async () => {
+    let fail = (): void => undefined;
+    onIssue.mockImplementationOnce(async () => new Promise<void>((resolve) => { fail = resolve; }));
+    const byLine = { ...BY_LINE, initialAmounts: { 3: '100.00' } };
+    const form = (unclear?: UnclearSave): React.ReactElement => <CreditNoteForm byLine={byLine} labels={LABELS} unclear={unclear} onIssue={onIssue} />;
+    const { rerender } = render(form());
+    fireEvent.change(screen.getByTestId('credit-note-reason'), { target: { value: 'Not delivered' } });
+    await press();
+    const isLocked = ['credit-note-reason', `${LINE}-amount`].map((testID) => screen.getByTestId(testID).hasAttribute('readonly'));
+    fireEvent.change(screen.getByTestId(`${LINE}-amount`), { target: { value: '200.00' } });
+    fireEvent.keyDown(screen.getByTestId('credit-note-reason'), { key: 'Enter' });
+    await act(async () => fail());
+    rerender(form({ labels: UNCLEAR, onShowList: jest.fn() }));
+
+    await act(async () => void fireEvent.click(screen.getByTestId('credit-note-form-check')));
+
+    expect(isLocked).toEqual([true, true]);
+    expect(onIssue.mock.calls).toEqual([SAME, SAME]);
+  });
 });

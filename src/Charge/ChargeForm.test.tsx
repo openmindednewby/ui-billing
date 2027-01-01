@@ -77,12 +77,13 @@ describe('ChargeForm', () => {
     expect([screen.queryByTestId('save'), screen.queryByTestId('charge-form-cancel'), screen.queryByText('Use February')]).toEqual([null, null, null]);
   });
 
-  it('while saving, does not save again', () => {
+  it('while saving, locks the fields and does not save again', () => {
     showAt(DESKTOP, form({}, true));
 
     fireEvent.keyDown(screen.getByTestId('f-name'), { key: 'Enter' });
 
     expect(onSave).not.toHaveBeenCalled();
+    expect(['f-name', 'f-amount'].map((testID) => screen.getByTestId(testID).hasAttribute('readonly'))).toEqual([true, true]);
   });
 
   it.each([[ChargeKind.Once, 0], [ChargeKind.Monthly, 1]])('for a charge billed %s, shows the last month %i times', (kind, count) => {

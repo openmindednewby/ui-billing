@@ -51,7 +51,7 @@ export function CreditNoteForm({ labels, testIDs = DEFAULT_IDS, byLine, unclear,
   const [chosen, setChosen] = useState<CreditAmounts>(byLine?.initialAmounts ?? {});
   const { busy, run } = useBusyAction();
   const [sent, setSent] = useState<CreditRequest | undefined>(undefined);
-  const locked = unclear !== undefined;
+  const locked = unclear !== undefined || busy;
   const offered = scope === CreditScope.Lines && byLine !== undefined ? offeredAmounts(chosen, byLine.lines) : undefined;
   const request = locked && sent !== undefined ? sent : { reason, byLine, amounts: offered, summary: byLine?.summary(offered) };
   const { amounts, byLine: lineInput } = request;
@@ -59,8 +59,10 @@ export function CreditNoteForm({ labels, testIDs = DEFAULT_IDS, byLine, unclear,
   const ready = locked || (reason.trim() !== '' && isChoiceReady);
   const issue = async (): Promise<void> => {
     if (!ready) return;
-    setSent(request);
-    await run(async () => (amounts === undefined ? onIssue(request.reason) : onIssue(request.reason, amounts)));
+    await run(async () => {
+      setSent(request);
+      return amounts === undefined ? onIssue(request.reason) : onIssue(request.reason, amounts);
+    });
   };
   const submit = (): void => void issue();
   return (

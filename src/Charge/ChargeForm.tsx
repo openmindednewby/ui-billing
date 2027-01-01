@@ -64,7 +64,7 @@ export function ChargeForm({ fields, labels, saving, preview, failure, unclear, 
     <View style={[styles.card, { borderColor: palette.border, backgroundColor: palette.surface }]} testID={testID}>
       <Text accessibilityRole="header" style={[styles.title, { color: palette.text }]}>{labels.title}</Text>
       <View style={wide ? styles.wideBody : styles.body}>
-        <View style={column}><ChargeFields {...fields} locked={unclear !== undefined} onSubmit={save} /></View>
+        <View style={column}><ChargeFields {...fields} locked={unclear !== undefined || saving} onSubmit={save} /></View>
         {preview === undefined ? null : <View style={column}>{preview}</View>}
       </View>
       {failure}
