@@ -8,5 +8,6 @@ export const SMALL_SIZE = 12;
 export const TITLE_SIZE = 16;
 export const TOTAL_SIZE = 20;
 export const CONTENT_MAX_WIDTH = 1200;
+export const AMOUNT_MIN_WIDTH = 120;
 export const HAIRLINE = 1;
 export const TABULAR: ['tabular-nums'] = ['tabular-nums'];

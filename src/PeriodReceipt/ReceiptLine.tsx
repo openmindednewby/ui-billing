@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { MoneyCell } from '../MoneyCell/MoneyCell';
 import { useBillingPalette } from '../theme/useBillingPalette';
-import { BODY_SIZE, GAP_LG, GAP_SM } from '../theme/billingMetrics';
+import { AMOUNT_MIN_WIDTH, BODY_SIZE, GAP_LG, GAP_SM } from '../theme/billingMetrics';
 import type { UsageLine } from '../UsageReceipt/UsageReceipt';
 
 export interface ReceiptLineProps {
@@ -13,7 +13,6 @@ export interface ReceiptLineProps {
   readonly testID?: string;
 }
 
-const LABEL_WIDTH = 140;
 const WIDE_ROW_PX = 28;
 const STACKED_ROW_PX = 40;
 
@@ -23,8 +22,8 @@ const styles = StyleSheet.create({
   stacked: { flex: 1, minWidth: 0 },
   sideBySide: { flexDirection: 'row', alignItems: 'center', gap: GAP_LG },
   text: { fontSize: BODY_SIZE },
-  label: { width: LABEL_WIDTH },
-  detail: { flex: 1, minWidth: 0 },
+  half: { flex: 1, minWidth: 0 },
+  wideAmount: { minWidth: AMOUNT_MIN_WIDTH, alignItems: 'flex-end' },
 });
 
 /** One line of a receipt: name, how it was counted and amount; name and count share the row on a wide screen. */
@@ -33,10 +32,12 @@ export function ReceiptLine({ line, currency, wide, testID }: ReceiptLineProps):
   return (
     <View style={[styles.row, wide ? styles.wideRow : null]} testID={testID}>
       <View style={[styles.stacked, wide ? styles.sideBySide : null]}>
-        <Text style={[styles.text, wide ? styles.label : null, { color: palette.text }]}>{line.label}</Text>
-        <Text style={[styles.text, wide ? styles.detail : null, { color: palette.textSecondary }]}>{line.detail}</Text>
+        <Text style={[styles.text, wide ? styles.half : null, { color: palette.text }]}>{line.label}</Text>
+        <Text style={[styles.text, wide ? styles.half : null, { color: palette.textSecondary }]}>{line.detail}</Text>
       </View>
-      <MoneyCell amount={line.amount} currency={currency} />
+      <View style={wide ? styles.wideAmount : null}>
+        <MoneyCell amount={line.amount} currency={currency} />
+      </View>
     </View>
   );
 }
