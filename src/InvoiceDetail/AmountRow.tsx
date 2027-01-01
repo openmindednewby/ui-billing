@@ -2,8 +2,9 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { MoneyCell } from '../MoneyCell/MoneyCell';
+import { amountRowStyles } from '../theme/amountRowStyles';
 import { useBillingPalette } from '../theme/useBillingPalette';
-import { BODY_SIZE, GAP_SM, MIN_HIT_PX } from '../theme/billingMetrics';
+import { BODY_SIZE, MIN_HIT_PX } from '../theme/billingMetrics';
 
 export interface AmountRowProps {
   readonly label: string;
@@ -15,8 +16,7 @@ export interface AmountRowProps {
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', minHeight: MIN_HIT_PX, gap: GAP_SM },
-  text: { flex: 1, minWidth: 0 },
+  row: { minHeight: MIN_HIT_PX },
   label: { fontSize: BODY_SIZE },
 });
 
@@ -24,8 +24,8 @@ const styles = StyleSheet.create({
 export function AmountRow({ label, detail, amount, currency, emphasis, testID }: AmountRowProps): React.ReactElement {
   const palette = useBillingPalette();
   return (
-    <View style={styles.row} testID={testID}>
-      <View style={styles.text}>
+    <View style={[amountRowStyles.row, styles.row]} testID={testID}>
+      <View style={amountRowStyles.label}>
         <Text style={[styles.label, { color: palette.text }]}>{label}</Text>
         {detail !== undefined ? <Text style={[styles.label, { color: palette.textSecondary }]}>{detail}</Text> : null}
       </View>
