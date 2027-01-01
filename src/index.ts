@@ -39,6 +39,9 @@ export type { PriceEditorLabels } from './PriceEditor/priceEditorTypes';
 
 export { UsageReceipt } from './UsageReceipt/UsageReceipt';
 export type { UsageReceiptProps, UsageLine, UsageGraph } from './UsageReceipt/UsageReceipt';
+export { PeriodReceipt } from './PeriodReceipt/PeriodReceipt';
+export type { PeriodReceiptProps } from './PeriodReceipt/PeriodReceipt';
+export type { ChargePeriod, PeriodGraph } from './PeriodReceipt/periodReceiptTypes';
 export { DailyCountBars } from './UsageReceipt/DailyCountBars';
 export type { DailyCountBarsProps } from './UsageReceipt/DailyCountBars';
 export { barHeights } from './UsageReceipt/barHeights';

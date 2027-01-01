@@ -1,0 +1,48 @@
+import React from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+
+import { MoneyCell } from '../MoneyCell/MoneyCell';
+import { useBillingPalette } from '../theme/useBillingPalette';
+import { BODY_SIZE, GAP_SM, SMALL_SIZE } from '../theme/billingMetrics';
+import { DailyCountBars } from '../UsageReceipt/DailyCountBars';
+import type { ChargePeriod, PeriodGraph } from './periodReceiptTypes';
+import { ReceiptLine } from './ReceiptLine';
+
+export interface PeriodSectionProps {
+  readonly period: ChargePeriod;
+  readonly currency: string;
+  readonly wide: boolean;
+}
+
+const styles = StyleSheet.create({
+  head: { flexDirection: 'row', alignItems: 'flex-start', gap: GAP_SM },
+  name: { flex: 1, minWidth: 0 },
+  wideName: { flexDirection: 'row', columnGap: GAP_SM },
+  title: { fontSize: BODY_SIZE, fontWeight: '700' },
+  note: { fontSize: BODY_SIZE },
+  graph: { fontSize: SMALL_SIZE },
+});
+
+function GraphPart({ graph, testID }: { readonly graph: PeriodGraph; readonly testID: string }): React.ReactElement {
+  const palette = useBillingPalette();
+  if (graph.counts.length === 0) return <Text style={[styles.graph, { color: palette.textSecondary }]} testID={testID}>{graph.title}</Text>;
+  return <DailyCountBars zeroLine barLabel={graph.barLabel} counts={graph.counts} testID={testID} title={graph.title} />;
+}
+
+/** One period of a receipt: its name and sum, then every line, then its graph. */
+export function PeriodSection({ period, currency, wide }: PeriodSectionProps): React.ReactElement {
+  const palette = useBillingPalette();
+  return (
+    <View testID={`period-${period.key}`}>
+      <View style={styles.head}>
+        <View style={[styles.name, wide ? styles.wideName : null]}>
+          <Text accessibilityRole="header" style={[styles.title, { color: palette.text }]}>{period.title}</Text>
+          {period.note === undefined ? null : <Text style={[styles.note, { color: palette.textSecondary }]}>{period.note}</Text>}
+        </View>
+        <MoneyCell strong amount={period.subtotal} currency={currency} testID={`period-${period.key}-subtotal`} />
+      </View>
+      {period.lines.map((line) => <ReceiptLine key={line.key} currency={currency} line={line} testID={`period-${period.key}-line-${line.key}`} wide={wide} />)}
+      {period.graph === undefined ? null : <GraphPart graph={period.graph} testID={`period-${period.key}-graph`} />}
+    </View>
+  );
+}
