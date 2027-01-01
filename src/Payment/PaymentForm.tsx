@@ -7,6 +7,7 @@ import { DateField, FormField, MoneyField } from '@dloizides/ui-forms';
 import { useBusyAction } from '../Hold/useBusyAction';
 import { DEFAULT_MONEY_DECIMALS } from '../money/moneyFormat';
 import { GAP_SM } from '../theme/billingMetrics';
+import { UnclearSaveActions, type UnclearSave } from '../UnclearSave/UnclearSaveActions';
 import { isPaymentDraftReady } from './paymentDraft';
 import type { PaymentDraft } from './paymentDraft';
 import type { PaymentFormLabels, PaymentFormTestIDs } from './paymentTypes';
@@ -17,6 +18,7 @@ export interface PaymentFormProps {
   readonly decimals?: number;
   readonly labels: PaymentFormLabels;
   readonly testIDs?: PaymentFormTestIDs;
+  readonly unclear?: UnclearSave;
   readonly onSave: (draft: PaymentDraft) => Promise<unknown>;
 }
 
@@ -24,18 +26,20 @@ const DEFAULT_IDS: PaymentFormTestIDs = { form: 'payment-form', paidOn: 'payment
 
 const styles = StyleSheet.create({ form: { gap: GAP_SM, width: '100%' } });
 
-/** Record a payment: paid-on day, amount and reference; save runs once the draft is ready. */
-export function PaymentForm({ initial, today, decimals = DEFAULT_MONEY_DECIMALS, labels, testIDs = DEFAULT_IDS, onSave }: PaymentFormProps): React.ReactElement {
+/** Record a payment: day, amount and reference; `unclear` locks it until the last try is known. */
+export function PaymentForm({ initial, today, decimals = DEFAULT_MONEY_DECIMALS, labels, testIDs = DEFAULT_IDS, unclear, onSave }: PaymentFormProps): React.ReactElement {
   const [draft, setDraft] = useState<PaymentDraft>(initial);
   const { busy, run } = useBusyAction();
-  const ready = isPaymentDraftReady(draft, today, decimals);
+  const locked = unclear !== undefined || busy;
+  const [isDayRefused, setIsDayRefused] = useState(false);
+  const ready = !isDayRefused && isPaymentDraftReady(draft, today, decimals);
   const save = async (): Promise<void> => (ready ? run(async () => onSave(draft)) : undefined);
   return (
     <View style={styles.form} testID={testIDs.form}>
-      <DateField accessibilityHint={labels.paidOnHint} label={labels.paidOn} testID={testIDs.paidOn} value={draft.paidOn} onChange={(paidOn) => setDraft({ ...draft, paidOn })} />
-      <MoneyField accessibilityHint={labels.amountHint} accessibilityLabel={labels.amount} testID={testIDs.amount} value={draft.amount} onChange={(amount) => setDraft({ ...draft, amount })} />
-      <FormField accessibilityHint={labels.referenceHint} label={labels.reference} testID={testIDs.reference} value={draft.reference} onChangeText={(reference) => setDraft({ ...draft, reference })} onSubmitEditing={() => void save()} />
-      <Button accessibilityHint={labels.saveHint} accessibilityLabel={labels.save} disabled={!ready} label={labels.save} loading={busy} testID={testIDs.save} variant="primary" onPress={save} />
+      <DateField accessibilityHint={labels.paidOnHint} disabled={locked} label={labels.paidOn} testID={testIDs.paidOn} value={draft.paidOn} onChange={(paidOn) => setDraft({ ...draft, paidOn })} onIncompleteChange={setIsDayRefused} />
+      <MoneyField accessibilityHint={labels.amountHint} accessibilityLabel={labels.amount} editable={!locked} testID={testIDs.amount} value={draft.amount} onChange={(amount) => setDraft({ ...draft, amount })} />
+      <FormField accessibilityHint={labels.referenceHint} editable={!locked} label={labels.reference} testID={testIDs.reference} value={draft.reference} onChangeText={(reference) => setDraft({ ...draft, reference })} onSubmitEditing={() => void save()} />
+      {unclear === undefined ? <Button accessibilityHint={labels.saveHint} accessibilityLabel={labels.save} disabled={!ready} label={labels.save} loading={busy} testID={testIDs.save} variant="primary" onPress={save} /> : <UnclearSaveActions {...unclear} checking={busy} testID={testIDs.form} onCheck={() => void save()} />}
     </View>
   );
 }

@@ -1,4 +1,4 @@
-import React, { useCallback } from 'react';
+import React, { useCallback, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@dloizides/ui-buttons';
@@ -29,7 +29,9 @@ const styles = StyleSheet.create({
 /** Before and after receipt: current and new price per line, the effective day, then a preview slot. */
 export function PriceEditor({ lines, currency, labels, initialDay, onSubmit, renderPreview, testID }: PriceEditorProps): React.ReactElement {
   const palette = useBillingPalette();
-  const { draft, ready, setPrice, setEffectiveDay } = usePriceDraft(lines, initialDay);
+  const [isDayRefused, setIsDayRefused] = useState(false);
+  const { draft, ready: isComplete, setPrice, setEffectiveDay } = usePriceDraft(lines, initialDay);
+  const ready = isComplete && !isDayRefused;
   const submit = useCallback(async () => (ready ? onSubmit(draft) : undefined), [ready, onSubmit, draft]);
   const submitFromKey = useCallback(() => void submit(), [submit]);
   return (
@@ -52,6 +54,7 @@ export function PriceEditor({ lines, currency, labels, initialDay, onSubmit, ren
         testID="price-effective-day"
         value={draft.effectiveDay}
         onChange={setEffectiveDay}
+        onIncompleteChange={setIsDayRefused}
         onSubmit={submitFromKey}
       />
       {renderPreview?.(draft)}

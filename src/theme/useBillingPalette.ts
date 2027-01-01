@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 
 import { useUi } from '@dloizides/ui-feedback';
+import { segmentTone } from '@dloizides/ui-forms';
 
 export interface BillingPalette {
   readonly surface: string;
@@ -10,6 +11,8 @@ export interface BillingPalette {
   readonly danger: string;
   readonly bar: string;
   readonly pressed: string;
+  readonly page: string;
+  readonly marked: string;
 }
 
 export function useBillingPalette(): BillingPalette {
@@ -24,7 +27,9 @@ export function useBillingPalette(): BillingPalette {
       danger: semantic.error['500'],
       bar: palette.primary['500'],
       pressed: colors.surfaceElevated,
+      page: colors.background,
+      marked: segmentTone(theme, true).fill,
     }),
-    [colors, palette, semantic],
+    [colors, palette, semantic, theme],
   );
 }
