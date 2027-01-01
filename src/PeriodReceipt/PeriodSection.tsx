@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Fragment } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { MoneyCell } from '../MoneyCell/MoneyCell';
@@ -29,9 +29,11 @@ function GraphPart({ graph, testID }: { readonly graph: PeriodGraph; readonly te
   return <DailyCountBars zeroLine barLabel={graph.barLabel} counts={graph.counts} testID={testID} title={graph.title} />;
 }
 
-/** One period of a receipt: its name and sum, then every line, then its graph. */
+/** One period of a receipt: its name and sum, then every line, with its graph under the line it names. */
 export function PeriodSection({ period, currency, wide }: PeriodSectionProps): React.ReactElement {
   const palette = useBillingPalette();
+  const graph = period.graph === undefined ? null : <GraphPart graph={period.graph} testID={`period-${period.key}-graph`} />;
+  const hasGraphLine = period.lines.some(({ key }) => key === period.graphAfterLine);
   return (
     <View testID={`period-${period.key}`}>
       <View style={styles.head}>
@@ -41,8 +43,13 @@ export function PeriodSection({ period, currency, wide }: PeriodSectionProps): R
         </View>
         <MoneyCell strong amount={period.subtotal} currency={currency} testID={`period-${period.key}-subtotal`} />
       </View>
-      {period.lines.map((line) => <ReceiptLine key={line.key} currency={currency} line={line} testID={`period-${period.key}-line-${line.key}`} wide={wide} />)}
-      {period.graph === undefined ? null : <GraphPart graph={period.graph} testID={`period-${period.key}-graph`} />}
+      {period.lines.map((line) => (
+        <Fragment key={line.key}>
+          <ReceiptLine currency={currency} line={line} testID={`period-${period.key}-line-${line.key}`} wide={wide} />
+          {line.key === period.graphAfterLine ? graph : null}
+        </Fragment>
+      ))}
+      {hasGraphLine ? null : graph}
     </View>
   );
 }

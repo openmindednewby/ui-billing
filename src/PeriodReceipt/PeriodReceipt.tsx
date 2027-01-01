@@ -1,7 +1,5 @@
-import React from 'react';
-import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
-
-import { LAYOUT_COLLAPSE_BREAKPOINT } from '@dloizides/ui-layout';
+import React, { useState } from 'react';
+import { type LayoutChangeEvent, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import { AmountRow } from '../InvoiceDetail/AmountRow';
 import { useBillingPalette } from '../theme/useBillingPalette';
@@ -18,6 +16,8 @@ export interface PeriodReceiptProps {
   readonly testID?: string;
 }
 
+const TWO_COLUMNS_FROM = 920;
+
 const styles = StyleSheet.create({
   card: { width: '100%', borderWidth: HAIRLINE, borderRadius: RADIUS, padding: GAP_LG, gap: GAP_SM },
   title: { fontSize: TITLE_SIZE, fontWeight: '700' },
@@ -27,10 +27,13 @@ const styles = StyleSheet.create({
 /** A charge over one or more periods as one receipt: each period with its lines and sum, then the total. */
 export function PeriodReceipt({ title, periods, totalLabel, total, currency, testID }: PeriodReceiptProps): React.ReactElement {
   const palette = useBillingPalette();
-  const wide = useWindowDimensions().width >= LAYOUT_COLLAPSE_BREAKPOINT;
+  const screenWidth = useWindowDimensions().width;
+  const [cardWidth, setCardWidth] = useState<number | undefined>(undefined);
+  const wide = (cardWidth ?? screenWidth) >= TWO_COLUMNS_FROM;
+  const measure = ({ nativeEvent }: LayoutChangeEvent): void => setCardWidth(nativeEvent.layout.width);
   const rule = [styles.ruled, { borderTopColor: palette.border }];
   return (
-    <View style={[styles.card, { borderColor: palette.border, backgroundColor: palette.surface }]} testID={testID}>
+    <View style={[styles.card, { borderColor: palette.border, backgroundColor: palette.surface }]} testID={testID} onLayout={measure}>
       <Text accessibilityRole="header" style={[styles.title, { color: palette.text }]}>{title}</Text>
       {periods.map((period, index) => (
         <View key={period.key} style={index === 0 ? null : rule}>
