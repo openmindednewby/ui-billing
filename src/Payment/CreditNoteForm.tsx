@@ -28,6 +28,13 @@ export interface CreditNoteFormProps {
   readonly onIssue: (reason: string, amounts?: CreditAmounts) => Promise<unknown>;
 }
 
+interface CreditRequest {
+  readonly reason: string;
+  readonly byLine: CreditNoteLinesInput | undefined;
+  readonly amounts: CreditAmounts | undefined;
+  readonly summary: string | undefined;
+}
+
 const DEFAULT_IDS: CreditNoteFormTestIDs = { form: 'credit-note-form', reason: 'credit-note-reason', issue: 'credit-note-issue' };
 
 const styles = StyleSheet.create({
@@ -43,30 +50,37 @@ export function CreditNoteForm({ labels, testIDs = DEFAULT_IDS, byLine, unclear,
   const [scope, setScope] = useState(byLine?.initialAmounts === undefined ? CreditScope.All : CreditScope.Lines);
   const [chosen, setChosen] = useState<CreditAmounts>(byLine?.initialAmounts ?? {});
   const { busy, run } = useBusyAction();
+  const [sent, setSent] = useState<CreditRequest | undefined>(undefined);
   const locked = unclear !== undefined;
-  const amounts = scope === CreditScope.Lines && byLine !== undefined ? offeredAmounts(chosen, byLine.lines) : undefined;
-  const isChoiceReady = amounts === undefined || byLine === undefined || areCreditAmountsReady(amounts, byLine.lines);
-  const ready = reason.trim() !== '' && isChoiceReady;
-  const issue = async (): Promise<void> => (ready ? run(async () => (amounts === undefined ? onIssue(reason) : onIssue(reason, amounts))) : undefined);
+  const offered = scope === CreditScope.Lines && byLine !== undefined ? offeredAmounts(chosen, byLine.lines) : undefined;
+  const request = locked && sent !== undefined ? sent : { reason, byLine, amounts: offered, summary: byLine?.summary(offered) };
+  const { amounts, byLine: lineInput } = request;
+  const isChoiceReady = locked || amounts === undefined || lineInput === undefined || areCreditAmountsReady(amounts, lineInput.lines);
+  const ready = locked || (reason.trim() !== '' && isChoiceReady);
+  const issue = async (): Promise<void> => {
+    if (!ready) return;
+    setSent(request);
+    await run(async () => (amounts === undefined ? onIssue(request.reason) : onIssue(request.reason, amounts)));
+  };
   const submit = (): void => void issue();
   return (
-    <View style={[styles.form, byLine === undefined ? null : styles.byLine]} testID={testIDs.form}>
-      {byLine === undefined ? null : (
-        <Field label={byLine.labels.scope} spacing="gap">
+    <View style={[styles.form, lineInput === undefined ? null : styles.byLine]} testID={testIDs.form}>
+      {lineInput === undefined ? null : (
+        <Field label={lineInput.labels.scope} spacing="gap">
           <SegmentedChoice
             disabled={locked}
-            label={byLine.labels.scope}
-            optionAccessibilityHint={byLine.labels.scopeHint}
-            options={[{ value: CreditScope.All, label: byLine.labels.all }, { value: CreditScope.Lines, label: byLine.labels.some }]}
+            label={lineInput.labels.scope}
+            optionAccessibilityHint={lineInput.labels.scopeHint}
+            options={[{ value: CreditScope.All, label: lineInput.labels.all }, { value: CreditScope.Lines, label: lineInput.labels.some }]}
             testID={`${testIDs.form}-scope`}
             value={scope}
             onChange={setScope}
           />
         </Field>
       )}
-      {byLine === undefined || amounts === undefined ? null : <CreditLinePicker amounts={amounts} labels={byLine.labels} lines={byLine.lines} locked={locked} testID={`${testIDs.form}-line`} onChange={setChosen} onSubmit={submit} />}
-      <FormField accessibilityHint={labels.reasonHint} editable={!locked} label={labels.reason} testID={testIDs.reason} value={reason} onChangeText={setReason} onSubmitEditing={submit} />
-      {byLine === undefined || !isChoiceReady ? null : <Text style={[styles.summary, { color: palette.textSecondary }]} testID={`${testIDs.form}-summary`}>{byLine.summary(amounts)}</Text>}
+      {lineInput === undefined || amounts === undefined ? null : <CreditLinePicker amounts={amounts} labels={lineInput.labels} lines={lineInput.lines} locked={locked} testID={`${testIDs.form}-line`} onChange={setChosen} onSubmit={submit} />}
+      <FormField accessibilityHint={labels.reasonHint} editable={!locked} label={labels.reason} testID={testIDs.reason} value={request.reason} onChangeText={setReason} onSubmitEditing={submit} />
+      {lineInput === undefined || !isChoiceReady ? null : <Text style={[styles.summary, { color: palette.textSecondary }]} testID={`${testIDs.form}-summary`}>{request.summary}</Text>}
       {unclear === undefined ? <Button accessibilityHint={labels.issueHint} accessibilityLabel={labels.issue} disabled={!ready} label={labels.issue} loading={busy} testID={testIDs.issue} variant="danger" onPress={issue} /> : <UnclearSaveActions {...unclear} checking={busy} testID={testIDs.form} onCheck={submit} />}
     </View>
   );

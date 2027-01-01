@@ -1,3 +1,5 @@
+import { Text } from 'react-native';
+
 import { fireEvent, screen } from '@testing-library/react';
 
 import { DESKTOP, showAt } from '../__testing__/showAt';
@@ -64,7 +66,7 @@ describe('ChargeForm', () => {
 
   it('after a save without an answer, locks every field and sends the same again only from Check again', () => {
     const labels = { check: 'Check again', checkHint: 'Sends it again', list: 'Show the list', listHint: 'Opens it' };
-    showAt(DESKTOP, <ChargeForm fields={{ ...FIELDS, onChange }} labels={FORM_LABELS} saving={false} saveTestID="save" unclear={{ labels, onShowList: jest.fn() }} onCancel={jest.fn()} onSave={onSave} />);
+    showAt(DESKTOP, <ChargeForm fields={{ ...FIELDS, firstMonthFix: <Text>Use February</Text>, onChange }} labels={FORM_LABELS} saving={false} saveTestID="save" unclear={{ labels, onShowList: jest.fn() }} onCancel={jest.fn()} onSave={onSave} />);
 
     fireEvent.click(screen.getByText('Every month'));
     fireEvent.click(screen.getByTestId('charge-form-check'));
@@ -72,7 +74,7 @@ describe('ChargeForm', () => {
     expect(onSave).toHaveBeenCalledTimes(1);
     expect(onChange).not.toHaveBeenCalled();
     expect(['f-name', 'f-amount'].map((testID) => screen.getByTestId(testID).hasAttribute('readonly'))).toEqual([true, true]);
-    expect([screen.queryByTestId('save'), screen.queryByTestId('charge-form-cancel')]).toEqual([null, null]);
+    expect([screen.queryByTestId('save'), screen.queryByTestId('charge-form-cancel'), screen.queryByText('Use February')]).toEqual([null, null, null]);
   });
 
   it('while saving, does not save again', () => {

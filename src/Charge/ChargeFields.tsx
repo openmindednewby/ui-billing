@@ -67,7 +67,7 @@ export function ChargeFields({ values, errors, labels, testIDs, latestMonth, loc
         <View style={styles.full}>
           <MonthField accessibilityHint={labels.firstMonthHint} disabled={locked} error={errors.firstMonth} label={labels.firstMonth} max={latestMonth} testID={testIDs.firstMonth} value={values.firstMonth} onChange={setFirst} />
         </View>
-        {firstMonthFix}
+        {locked ? null : firstMonthFix}
       </View>
       {kind !== undefined && values.kind === ChargeKind.Monthly ? (
         <MonthField accessibilityHint={kind.lastMonthHint} disabled={locked} emptyChoice={kind.noEnd} error={errors.lastMonth} label={kind.lastMonth} testID={testIDs.lastMonth} value={values.lastMonth} onChange={setLast} />

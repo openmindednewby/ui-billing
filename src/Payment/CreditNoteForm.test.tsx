@@ -115,4 +115,23 @@ describe('CreditNoteForm', () => {
 
     expect(onIssue).not.toHaveBeenCalled();
   });
+
+  it.each([
+    ['one line is gone', [BY_LINE.lines[0]]],
+    ['less is left of a line', [BY_LINE.lines[0], { ...BY_LINE.lines[1], most: '0.50' }]],
+    ['nothing is left', undefined],
+  ])('when the answer is lost and the invoice reloads so that %s, shows and sends exactly what was sent', async (_what, lines) => {
+    const chosen = { 0: '50.00', 3: '300.00' };
+    const byLine = { ...BY_LINE, initialAmounts: chosen };
+    const { rerender } = render(<CreditNoteForm byLine={byLine} labels={LABELS} onIssue={onIssue} />);
+    fireEvent.change(screen.getByTestId('credit-note-reason'), { target: { value: 'Not delivered' } });
+    await press();
+    rerender(<CreditNoteForm byLine={lines === undefined ? undefined : { ...byLine, lines, summary: () => 'another sum' }} labels={LABELS} unclear={{ labels: UNCLEAR, onShowList: jest.fn() }} onIssue={onIssue} />);
+
+    await act(async () => void fireEvent.click(screen.getByTestId('credit-note-form-check')));
+
+    expect(onIssue.mock.calls).toEqual([['Not delivered', chosen], ['Not delivered', chosen]]);
+    expect(screen.getByTestId(`${LINE}-amount`)).toHaveValue('300.00');
+    expect(screen.getByTestId('credit-note-form-summary')).toHaveTextContent('50.00+300.00');
+  });
 });

@@ -1,0 +1,27 @@
+import { act, fireEvent, render, screen } from '@testing-library/react';
+
+import type { UnclearSave } from '../UnclearSave/UnclearSaveActions';
+import { PaymentForm } from './PaymentForm';
+
+const LABELS = { paidOn: 'Paid on', paidOnHint: 'The day', amount: 'Amount', amountHint: 'How much', reference: 'Reference', referenceHint: 'On the transfer', save: 'Save', saveHint: 'Saves it' };
+const UNCLEAR: UnclearSave = { labels: { check: 'Check again', checkHint: 'Sends it again', list: 'Show the list', listHint: 'Opens it' }, onShowList: jest.fn() };
+const PAYMENT = { paidOn: '2027-01-10', amount: '50.00', reference: 'R1' };
+const onSave = jest.fn(async () => Promise.resolve());
+
+const form = (unclear?: UnclearSave): React.ReactElement => <PaymentForm initial={PAYMENT} labels={LABELS} today="2027-01-15" unclear={unclear} onSave={onSave} />;
+const press = async (testID: string): Promise<void> => act(async () => void fireEvent.click(screen.getByTestId(testID)));
+
+describe('PaymentForm', () => {
+  it('after a try without an answer, locks the values and only sends the same again', async () => {
+    const { rerender } = render(form());
+    await press('payment-save');
+    rerender(form(UNCLEAR));
+
+    await press('payment-form-check');
+
+    expect(onSave.mock.calls).toEqual([[PAYMENT], [PAYMENT]]);
+    expect(screen.queryByTestId('payment-save')).toBeNull();
+    expect(screen.getByTestId('payment-paid-on')).toBeDisabled();
+    expect(['payment-amount', 'payment-reference'].map((testID) => screen.getByTestId(testID).hasAttribute('readonly'))).toEqual([true, true]);
+  });
+});
