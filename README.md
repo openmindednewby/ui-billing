@@ -13,6 +13,7 @@ Brand-agnostic React Native (RN-web) billing parts. Every label comes in as a pr
 | `InvoiceDetail` | organism | invoice beside its history, two columns from 768 px |
 | `PriceEditor` | organism | before and after receipt, effective day, preview slot |
 | `UsageReceipt` | organism | charge as a receipt with a short graph under one line |
+| `PeriodReceipt` | organism | charge over one or more periods: lines and sum per period, optional graph, total |
 | `ChargeTimeline` | organism | totals strip, then charges by day |
 | `ExportMenu` | molecule | one button opening several export formats |
 
