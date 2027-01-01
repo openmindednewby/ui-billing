@@ -48,7 +48,7 @@ export function ChargeRow({ row, currency, labels, open, onToggle, testID }: Cha
       {wide ? null : <View style={styles.under}>{state}{amount}</View>}
     </View>
   );
-  const facts = <>{names}{wide ? state : null}{wide ? <View style={styles.amount}>{amount}</View> : null}</>;
+  const facts = <>{names}{wide ? <View>{state}</View> : null}{wide ? <View style={styles.amount}>{amount}</View> : null}</>;
   return (
     <View style={[styles.row, { borderTopColor: palette.border }]} testID={testID}>
       {row.details === undefined ? <View style={styles.head}>{facts}</View> : (

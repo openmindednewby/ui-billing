@@ -56,6 +56,16 @@ describe('ChargeForm', () => {
     expect(screen.getByTestId('f-amount')).toHaveFocus();
   });
 
+  it('when a save is refused without a wrong field, moves back to Save', () => {
+    const { rerender } = showAt(DESKTOP, form());
+    fireEvent.click(screen.getByTestId('save'));
+
+    rerender(form({}, true));
+    rerender(form());
+
+    expect(screen.getByTestId('save')).toHaveFocus();
+  });
+
   it('with an error that appears while typing, leaves the focus alone', () => {
     const { rerender } = showAt(DESKTOP, form());
 

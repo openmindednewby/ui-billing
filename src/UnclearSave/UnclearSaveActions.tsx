@@ -30,7 +30,9 @@ const styles = StyleSheet.create({ actions: { flexDirection: 'row', flexWrap: 'w
 /** The only two ways on after a save without an answer: send the same again, or look at the list. */
 export function UnclearSaveActions({ labels, note, checking, testID, onCheck, onShowList }: UnclearSaveActionsProps): React.ReactElement {
   const checkID = `${testID}-check`;
-  useEffect(() => focusByTestID(checkID), [checkID]);
+  useEffect(() => {
+    if (!checking) focusByTestID(checkID);
+  }, [checkID, checking]);
   return (
     <>
       {note}

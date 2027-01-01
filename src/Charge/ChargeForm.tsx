@@ -41,7 +41,7 @@ const styles = StyleSheet.create({
 export function ChargeForm({ fields, labels, saving, preview, failure, unclear, saveTestID = 'charge-save', testID = 'charge-form', onSave, onCancel }: ChargeFormProps): React.ReactElement {
   const palette = useBillingPalette();
   const wide = useWindowDimensions().width >= INLINE_FIELD_ROW_MIN_WIDTH;
-  const askFocus = useFocusFirstError(fields.errors, fields.testIDs, saving);
+  const askFocus = useFocusFirstError(fields.errors, fields.testIDs, saving, saveTestID);
   const { name } = fields.testIDs;
   useEffect(() => focusByTestID(name), [name]);
   const save = useCallback(() => {
