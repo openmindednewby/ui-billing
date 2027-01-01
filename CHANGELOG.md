@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.2
+
+- `PeriodReceipt`: on a wide screen the name of a line takes half of the row, so a long name stays on one line where it fits; the counts still line up.
+
 ## 0.4.1
 
 - `PaymentForm` shows the label of its amount above the field, like its other fields; before, only a screen reader had it.

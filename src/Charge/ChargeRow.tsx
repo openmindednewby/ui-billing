@@ -7,7 +7,7 @@ import { ExpandArrow } from '@dloizides/ui-primitives';
 import { formatMoneyText } from '../money/moneyFormat';
 import { MoneyCell } from '../MoneyCell/MoneyCell';
 import { useBillingPalette } from '../theme/useBillingPalette';
-import { BODY_SIZE, GAP_SM, HAIRLINE, MIN_HIT_PX } from '../theme/billingMetrics';
+import { AMOUNT_MIN_WIDTH, BODY_SIZE, GAP_SM, HAIRLINE, MIN_HIT_PX } from '../theme/billingMetrics';
 import type { ChargeListLabels, ChargeListRow } from './chargeTypes';
 import { ChargeStateBadge } from './ChargeStateBadge';
 
@@ -20,7 +20,6 @@ export interface ChargeRowProps {
   readonly testID: string;
 }
 
-const AMOUNT_MIN_WIDTH = 120;
 const LINE_GAP = 2;
 
 const styles = StyleSheet.create({

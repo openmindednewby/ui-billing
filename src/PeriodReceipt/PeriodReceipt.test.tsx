@@ -66,4 +66,16 @@ describe('PeriodReceipt', () => {
 
     expect(getComputedStyle(names as HTMLElement).flexDirection).toBe(direction);
   });
+
+  it('on a desktop, gives the name half of the row and every amount the same least width, so the counts line up', () => {
+    show(DESKTOP);
+
+    const rows = ['fee', 'events'].map((key) => screen.getByTestId(`period-first-line-${key}`));
+    const widths = rows.map((row) => {
+      const [names, amount] = Array.from(row.children);
+      return [...Array.from(names.children).map((part) => getComputedStyle(part).flexGrow), getComputedStyle(amount).minWidth];
+    });
+
+    expect(widths).toEqual([['1', '1', '120px'], ['1', '1', '120px']]);
+  });
 });
