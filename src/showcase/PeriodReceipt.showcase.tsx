@@ -18,10 +18,11 @@ const PERIODS: ChargePeriod[] = [
     subtotal: '3704.00',
     lines: [
       { key: 'setup', label: 'showcase.periodReceipt.setup', detail: 'showcase.periodReceipt.once', amount: '1500.00' },
-      { key: 'fee', label: 'showcase.periodReceipt.fee', detail: 'showcase.periodReceipt.feeDetail', amount: '2200.00' },
       { key: 'events', label: 'showcase.periodReceipt.events', detail: 'showcase.periodReceipt.eventsDetail', amount: '4.00' },
+      { key: 'fee', label: 'showcase.periodReceipt.fee', detail: 'showcase.periodReceipt.feeDetail', amount: '2200.00' },
     ],
     graph: { title: 'showcase.periodReceipt.graph', counts, barLabel },
+    graphAfterLine: 'events',
   },
   {
     key: 'second',

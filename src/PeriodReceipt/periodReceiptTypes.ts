@@ -16,4 +16,5 @@ export interface ChargePeriod {
   readonly subtotal: string;
   readonly lines: readonly UsageLine[];
   readonly graph?: PeriodGraph;
+  readonly graphAfterLine?: string;
 }

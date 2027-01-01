@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 
 import { PeriodReceipt } from './PeriodReceipt';
 import type { ChargePeriod } from './periodReceiptTypes';
@@ -26,7 +26,36 @@ function show(width: number): void {
   render(<PeriodReceipt currency="EUR" periods={[first, second]} title="Receipt" total="2212.00" totalLabel="Total" />);
 }
 
+interface WatchedLayout {
+  seen: Element[];
+  report: ResizeObserverCallback;
+}
+
+const layout: WatchedLayout = { seen: [], report: () => undefined };
+
+class WatchingObserver implements ResizeObserver {
+  constructor(callback: ResizeObserverCallback) {
+    layout.report = callback;
+  }
+
+  observe(target: Element): void {
+    layout.seen.push(target);
+  }
+
+  unobserve(target: Element): void {
+    layout.seen = layout.seen.filter((seen) => seen !== target);
+  }
+
+  disconnect(): void {
+    layout.seen = [];
+  }
+}
+
+window.ResizeObserver = WatchingObserver;
+
 describe('PeriodReceipt', () => {
+  afterEach(() => jest.restoreAllMocks());
+
   it('with two periods, shows each with its own lines and sum, then the total', () => {
     show(DESKTOP);
 
@@ -77,5 +106,30 @@ describe('PeriodReceipt', () => {
     });
 
     expect(widths).toEqual([['1', '1', '120px'], ['1', '1', '120px']]);
+  });
+
+  it.each([
+    ['the line it belongs to', 'fee', ['period-first-line-fee', 'period-first-graph', 'period-first-line-events']],
+    ['no line', undefined, ['period-first-line-fee', 'period-first-line-events', 'period-first-graph']],
+    ['a line that is not there', 'gone', ['period-first-line-fee', 'period-first-line-events', 'period-first-graph']],
+  ])('with a graph that names %s, puts it there or else after the last line', (_what, graphAfterLine, expected) => {
+    render(<PeriodReceipt currency="EUR" periods={[{ ...first, graphAfterLine }]} title="Receipt" total="2202.00" totalLabel="Total" />);
+
+    const ids = Array.from(screen.getByTestId('period-first').children).slice(1).map((part) => part.getAttribute('data-testid'));
+
+    expect(ids).toEqual(expected);
+  });
+
+  it.each([
+    ['too narrow for both', 704, 'column'],
+    ['wide enough for both', 960, 'row'],
+  ])('on a wide screen with a card %s, puts the count where a long name still fits', async (_what, cardWidth, direction) => {
+    jest.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(cardWidth);
+    show(DESKTOP);
+
+    act(() => layout.report(layout.seen.map((target) => ({ target }) as unknown as ResizeObserverEntry), {} as ResizeObserver));
+
+    await waitFor(() => expect(getComputedStyle(screen.getByText('2,200.00 a month').parentElement as HTMLElement).flexDirection).toBe(direction));
+    expect(layout.seen).toHaveLength(1);
   });
 });

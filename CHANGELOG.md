@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.3
+
+- `PeriodReceipt`: a period's graph stands under the line named by `graphAfterLine`; without it, after the last line as before.
+- `PeriodReceipt` goes by its own width: name and count share a row only from 920 px, where a name of 60 characters and its count both fit on one line.
+
 ## 0.4.2
 
 - `PeriodReceipt`: on a wide screen the name of a line takes half of the row, so a long name stays on one line where it fits; the counts still line up.
