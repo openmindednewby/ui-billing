@@ -44,7 +44,7 @@ export function ChargeRow({ row, currency, labels, open, onToggle, testID }: Cha
     <View style={styles.grow}>
       <Text style={[styles.text, { color: palette.text }]}>{row.name}</Text>
       <Text style={[styles.text, { color: palette.textSecondary }]}>{row.when}</Text>
-      {wide ? null : <View style={amountRowStyles.row}>{state}{amount}</View>}
+      {wide ? null : <View style={amountRowStyles.row}>{state}<View style={amountRowStyles.amount}>{amount}</View></View>}
     </View>
   );
   const facts = <>{names}{wide ? <View>{state}</View> : null}{wide ? <View style={styles.amount}>{amount}</View> : null}</>;

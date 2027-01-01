@@ -52,7 +52,9 @@ function PreviewRow({ line, currency, strong = false, testID }: PreviewRowProps)
   return (
     <View style={[amountRowStyles.row, styles.row]} testID={testID}>
       <Text style={[amountRowStyles.label, styles.plain, strong ? styles.strong : null, { color: palette.text }]}>{line.label}</Text>
-      <MoneyCell amount={line.amount} currency={currency} strong={strong} />
+      <View style={amountRowStyles.amount}>
+        <MoneyCell amount={line.amount} currency={currency} strong={strong} />
+      </View>
     </View>
   );
 }

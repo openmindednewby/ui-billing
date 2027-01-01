@@ -6,6 +6,7 @@ export interface PeriodGraph {
   readonly title: string;
   readonly counts: readonly DailyCount[];
   readonly barLabel: (entry: DailyCount) => string;
+  readonly isLoading?: boolean;
 }
 
 /** One period of a charge: its lines and what they add up to. */

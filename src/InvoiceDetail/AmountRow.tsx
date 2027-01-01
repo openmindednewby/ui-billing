@@ -29,7 +29,9 @@ export function AmountRow({ label, detail, amount, currency, emphasis, testID }:
         <Text style={[styles.label, { color: palette.text }]}>{label}</Text>
         {detail !== undefined ? <Text style={[styles.label, { color: palette.textSecondary }]}>{detail}</Text> : null}
       </View>
-      <MoneyCell amount={amount} currency={currency} emphasis={emphasis} />
+      <View style={amountRowStyles.amount}>
+        <MoneyCell amount={amount} currency={currency} emphasis={emphasis} />
+      </View>
     </View>
   );
 }

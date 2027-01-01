@@ -3,6 +3,7 @@
 ## 0.4.4
 
 - An amount is never shortened: in a narrow card it moves to its own line in `ChargeList`, `BillPreview`, `PeriodReceipt` and `AmountRow`.
+- `PeriodReceipt`: a graph with `isLoading` keeps the place of its bars free, and the card takes its own width before the first paint.
 - `ChargeForm`: its two buttons stand below each other when the card is too narrow for both.
 
 ## 0.4.3

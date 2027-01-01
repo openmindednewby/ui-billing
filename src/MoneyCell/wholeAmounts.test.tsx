@@ -42,6 +42,22 @@ describe('amounts on a narrow card', () => {
     expect([textOverflow === 'ellipsis', whiteSpace, flexShrink]).toEqual([false, 'nowrap', '0']);
   });
 
+  it('on its own, stands where its parent puts it', () => {
+    render(<MoneyCell emphasis amount={LARGEST} currency="EUR" />);
+
+    const { marginLeft } = getComputedStyle(screen.getByText(SHOWN));
+
+    expect(marginLeft).not.toBe('auto');
+  });
+
+  it.each(PARTS)('in %s, keeps every amount at the right edge', (_where, part) => {
+    render(part);
+
+    const margins = screen.getAllByText(SHOWN).map((amount) => getComputedStyle(amount.parentElement as HTMLElement).marginLeft);
+
+    expect(new Set(margins)).toEqual(new Set(['auto']));
+  });
+
   it.each(PARTS)('in %s, lets every amount move to its own line', (_where, part) => {
     render(part);
 

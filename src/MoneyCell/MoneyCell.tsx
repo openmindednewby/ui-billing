@@ -2,7 +2,6 @@ import React from 'react';
 import { Platform, StyleSheet, Text } from 'react-native';
 
 import { useMoneyFormatter } from '../money/BillingFormatProvider';
-import { amountRowStyles } from '../theme/amountRowStyles';
 import { useBillingPalette } from '../theme/useBillingPalette';
 import { BODY_SIZE, TABULAR, TOTAL_SIZE } from '../theme/billingMetrics';
 
@@ -18,7 +17,7 @@ export interface MoneyCellProps {
 const ONE_LINE: object | null = Platform.OS === 'web' ? { whiteSpace: 'nowrap' } : null;
 
 const styles = StyleSheet.create({
-  cell: { fontSize: BODY_SIZE, textAlign: 'right', fontVariant: TABULAR },
+  cell: { fontSize: BODY_SIZE, textAlign: 'right', flexShrink: 0, fontVariant: TABULAR },
   total: { fontSize: TOTAL_SIZE },
   strong: { fontWeight: '700' },
 });
@@ -28,7 +27,7 @@ export function MoneyCell({ amount, currency, decimals, emphasis = false, strong
   const format = useMoneyFormatter();
   const palette = useBillingPalette();
   return (
-    <Text style={[styles.cell, amountRowStyles.amount, ONE_LINE, emphasis ? styles.total : null, emphasis || strong ? styles.strong : null, { color: palette.text }]} testID={testID}>
+    <Text style={[styles.cell, ONE_LINE, emphasis ? styles.total : null, emphasis || strong ? styles.strong : null, { color: palette.text }]} testID={testID}>
       {format(amount, { currency, decimals })}
     </Text>
   );
