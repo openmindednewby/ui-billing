@@ -6,6 +6,7 @@ import { ExpandArrow } from '@dloizides/ui-primitives';
 
 import { formatMoneyText } from '../money/moneyFormat';
 import { MoneyCell } from '../MoneyCell/MoneyCell';
+import { amountRowStyles } from '../theme/amountRowStyles';
 import { useBillingPalette } from '../theme/useBillingPalette';
 import { AMOUNT_MIN_WIDTH, BODY_SIZE, GAP_SM, HAIRLINE, MIN_HIT_PX } from '../theme/billingMetrics';
 import type { ChargeListLabels, ChargeListRow } from './chargeTypes';
@@ -26,7 +27,6 @@ const styles = StyleSheet.create({
   row: { borderTopWidth: HAIRLINE, paddingVertical: GAP_SM },
   head: { flexDirection: 'row', alignItems: 'center', gap: GAP_SM, minHeight: MIN_HIT_PX },
   grow: { flex: 1, minWidth: 0, gap: LINE_GAP },
-  under: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: GAP_SM },
   amount: { minWidth: AMOUNT_MIN_WIDTH },
   text: { fontSize: BODY_SIZE },
   details: { gap: GAP_SM, paddingTop: GAP_SM },
@@ -44,7 +44,7 @@ export function ChargeRow({ row, currency, labels, open, onToggle, testID }: Cha
     <View style={styles.grow}>
       <Text style={[styles.text, { color: palette.text }]}>{row.name}</Text>
       <Text style={[styles.text, { color: palette.textSecondary }]}>{row.when}</Text>
-      {wide ? null : <View style={styles.under}>{state}{amount}</View>}
+      {wide ? null : <View style={amountRowStyles.row}>{state}{amount}</View>}
     </View>
   );
   const facts = <>{names}{wide ? <View>{state}</View> : null}{wide ? <View style={styles.amount}>{amount}</View> : null}</>;

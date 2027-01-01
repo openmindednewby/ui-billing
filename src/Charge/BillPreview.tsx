@@ -4,8 +4,9 @@ import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { INLINE_FIELD_ROW_MIN_WIDTH } from '@dloizides/ui-forms';
 
 import { MoneyCell } from '../MoneyCell/MoneyCell';
+import { amountRowStyles } from '../theme/amountRowStyles';
 import { useBillingPalette } from '../theme/useBillingPalette';
-import { BODY_SIZE, GAP_LG, GAP_MD, GAP_SM, HAIRLINE, RADIUS } from '../theme/billingMetrics';
+import { BODY_SIZE, GAP_LG, GAP_MD, HAIRLINE, RADIUS } from '../theme/billingMetrics';
 
 export interface BillPreviewLine {
   readonly key: string;
@@ -32,8 +33,7 @@ const MARK_PAD_V = 2;
 const styles = StyleSheet.create({
   box: { borderWidth: HAIRLINE, borderRadius: RADIUS, paddingVertical: GAP_MD, paddingHorizontal: GAP_MD, gap: ROW_GAP },
   wideBox: { paddingVertical: GAP_LG },
-  row: { flexDirection: 'row', alignItems: 'center', gap: GAP_SM, minHeight: ROW_PX },
-  text: { flex: 1, minWidth: 0, fontSize: BODY_SIZE },
+  row: { minHeight: ROW_PX },
   plain: { fontSize: BODY_SIZE },
   strong: { fontWeight: '700' },
   marked: { borderRadius: ROW_GAP, paddingHorizontal: MARK_PAD_H, paddingVertical: MARK_PAD_V, marginHorizontal: -MARK_PAD_H },
@@ -50,8 +50,8 @@ interface PreviewRowProps {
 function PreviewRow({ line, currency, strong = false, testID }: PreviewRowProps): React.ReactElement {
   const palette = useBillingPalette();
   return (
-    <View style={styles.row} testID={testID}>
-      <Text style={[styles.text, strong ? styles.strong : null, { color: palette.text }]}>{line.label}</Text>
+    <View style={[amountRowStyles.row, styles.row]} testID={testID}>
+      <Text style={[amountRowStyles.label, styles.plain, strong ? styles.strong : null, { color: palette.text }]}>{line.label}</Text>
       <MoneyCell amount={line.amount} currency={currency} strong={strong} />
     </View>
   );

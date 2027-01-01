@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.4
+
+- An amount is never shortened: in a narrow card it moves to its own line in `ChargeList`, `BillPreview`, `PeriodReceipt` and `AmountRow`.
+- `ChargeForm`: its two buttons stand below each other when the card is too narrow for both.
+
 ## 0.4.3
 
 - `PeriodReceipt`: a period's graph stands under the line named by `graphAfterLine`; without it, after the last line as before.

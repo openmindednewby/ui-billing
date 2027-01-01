@@ -2,6 +2,7 @@ import React, { Fragment } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { MoneyCell } from '../MoneyCell/MoneyCell';
+import { amountRowStyles } from '../theme/amountRowStyles';
 import { useBillingPalette } from '../theme/useBillingPalette';
 import { BODY_SIZE, GAP_SM, SMALL_SIZE } from '../theme/billingMetrics';
 import { DailyCountBars } from '../UsageReceipt/DailyCountBars';
@@ -15,8 +16,7 @@ export interface PeriodSectionProps {
 }
 
 const styles = StyleSheet.create({
-  head: { flexDirection: 'row', alignItems: 'flex-start', gap: GAP_SM },
-  name: { flex: 1, minWidth: 0 },
+  head: { alignItems: 'flex-start' },
   wideName: { flexDirection: 'row', columnGap: GAP_SM },
   title: { fontSize: BODY_SIZE, fontWeight: '700' },
   note: { fontSize: BODY_SIZE },
@@ -36,8 +36,8 @@ export function PeriodSection({ period, currency, wide }: PeriodSectionProps): R
   const hasGraphLine = period.lines.some(({ key }) => key === period.graphAfterLine);
   return (
     <View testID={`period-${period.key}`}>
-      <View style={styles.head}>
-        <View style={[styles.name, wide ? styles.wideName : null]}>
+      <View style={[amountRowStyles.row, styles.head]}>
+        <View style={[amountRowStyles.label, wide ? styles.wideName : null]}>
           <Text accessibilityRole="header" style={[styles.title, { color: palette.text }]}>{period.title}</Text>
           {period.note === undefined ? null : <Text style={[styles.note, { color: palette.textSecondary }]}>{period.note}</Text>}
         </View>

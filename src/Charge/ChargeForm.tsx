@@ -27,13 +27,16 @@ export interface ChargeFormProps {
 
 const COLUMN_GAP = 24;
 
+const BUTTON_MIN_WIDTH = 108;
+
 const styles = StyleSheet.create({
   card: { width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center', borderWidth: HAIRLINE, borderRadius: RADIUS, padding: GAP_LG, gap: GAP_MD },
   title: { fontSize: TITLE_SIZE, fontWeight: '700' },
   body: { gap: GAP_MD },
   wideBody: { flexDirection: 'row', alignItems: 'flex-start', gap: COLUMN_GAP },
   column: { flex: 1, minWidth: 0 },
-  actions: { flexDirection: 'row', gap: GAP_MD },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: GAP_MD },
+  action: { flexGrow: 1, flexShrink: 1, flexBasis: BUTTON_MIN_WIDTH },
   wideActions: { justifyContent: 'flex-end' },
 });
 
@@ -52,10 +55,10 @@ export function ChargeForm({ fields, labels, saving, preview, failure, unclear, 
   const column = wide ? styles.column : null;
   const buttons = (
     <View style={[styles.actions, wide ? styles.wideActions : null]}>
-      <View style={column === null ? styles.column : null}>
+      <View style={column === null ? styles.action : null}>
         <Button accessibilityHint={labels.cancelHint} accessibilityLabel={labels.cancel} disabled={saving} fullWidth={!wide} label={labels.cancel} testID={`${testID}-cancel`} variant="secondary" onPress={onCancel} />
       </View>
-      <View style={column === null ? styles.column : null}>
+      <View style={column === null ? styles.action : null}>
         <Button accessibilityHint={labels.saveHint} accessibilityLabel={labels.save} fullWidth={!wide} label={labels.save} loading={saving} testID={saveTestID} onPress={save} />
       </View>
     </View>
