@@ -2,7 +2,7 @@
 
 ## 0.4.5
 
-- Name and amount stand in the middle of a row that is taller than its text again, as before 0.4.4: `PeriodReceipt`, `AmountRow` and `BillPreview`. Amounts still move to their own line in a narrow card.
+- Name and amount stand in the middle of a row that is taller than its text again, as before 0.4.4: `PeriodReceipt`, `AmountRow`, `BillPreview` and the narrow `ChargeList`. Amounts still move to their own line in a narrow card.
 
 ## 0.4.4
 
