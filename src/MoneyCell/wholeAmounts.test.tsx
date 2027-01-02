@@ -66,6 +66,14 @@ describe('amounts on a narrow card', () => {
     expect(new Set(wraps)).toEqual(new Set(['wrap']));
   });
 
+  it.each(PARTS)('in %s, stands in the middle of a row that is taller than its text', (_where, part) => {
+    render(part);
+
+    const places = screen.getAllByText(SHOWN).map((amount) => rowOf(amount).alignContent);
+
+    expect(new Set(places)).toEqual(new Set(['center']));
+  });
+
   it('in the form of a charge, lets its two buttons stand below each other', () => {
     const testIDs = { name: 'n', amount: 'a', kind: 'k', firstMonth: 'f', lastMonth: 'l' };
     const labels = { name: 'Name', nameHint: 'n', nameCount: '1', amount: 'Amount', amountHint: 'a', firstMonth: 'Month', firstMonthHint: 'm' };
